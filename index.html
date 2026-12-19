@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bizning Muzeyimiz</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="Sevgan insonga sovg'a qilinadigan interaktiv 3D muzey: tomoshabin oq devorli galereyada personaj bilan yurib, devordagi juftlik rasmlarini ko'radi, hamroh personaj yonida yurib shirin gaplar aytadi. Oxirgi zalda katta ekranda turmush qurish taklifi chiqadi, Ha va Yo'q tugmalari, yuraklar yog'ilishi bilan tugaydi. Romantik sovg'a sahifasi, sevgi izhori o'yini.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Sozlamalar: ismlar, gaplar, rasmlar. #tahrir rejimida sahifaning o'zidan o'zgartiriladi. -->
+<script id="sozlama" type="application/json">
+{
+ "kimdan": "Umar",
+ "kimga": "MJ",
+ "savol": "Menga turmushga chiqasanmi? 🥺",
+ "ha": "Ha",
+ "yoq": "Yo'q",
+ "salom": "salom MJ 🥰",
+ "iltimos": "iltimos, ha de 🥺💍",
+ "hazillar": [
+  "jonim... boshqa tugma 👀",
+  "senga butun muzey yasadim 😤",
+  "endi ataylab qilyapsan 😂",
+  "bu tugma ishlamaydi 🙈",
+  "boshqa yo'l yo'q, faqat «Ha» 😌"
+ ],
+ "yakun": "Abadiylik hozir boshlanadi ❤️",
+ "oxirgi": "Seni sevaman ❤️",
+ "rasmlar": [
+  {
+   "src": "rasm1.jpg",
+   "izoh": "Biz",
+   "gap": "shu rasmni juda yaxshi ko'raman 🙈"
+  },
+  {
+   "src": "rasm2.jpg",
+   "izoh": "Ikki yarim — bir butun",
+   "gap": "qara, biz bir-birimizni to'ldiramiz 🤍"
+  },
+  {
+   "src": "rasm3.jpg",
+   "izoh": "Shirin damlar",
+   "gap": ""
+  },
+  {
+   "src": "rasm4.jpg",
+   "izoh": "Erkalik",
+   "gap": "bu yuzingni ko'rib kulib yuboraman 😆❤️"
+  },
+  {
+   "src": "rasm5.jpg",
+   "izoh": "Eng iliq lahza",
+   "gap": ""
+  },
+  {
+   "src": "rasm6.jpg",
+   "izoh": "Doim yoningdaman",
+   "gap": "keyingi zalda senga bir narsa bor 👀"
+  }
+ ]
+}
+</script>
+
+<div id="yuklash">
+  <div class="yk-ichi">
+    <h1>Bizning Muzeyimiz</h1>
+    <p class="yk-kim">Kimdan <i id="ykKimdan">Umar</i> <span>·</span> Kimga <i id="ykKimga">MJ</i></p>
+    <div class="yk-chiziq"><b id="ykBar"></b></div>
+    <div class="yk-qator"><span id="ykMatn">Kolleksiya tayyorlanmoqda</span><span id="ykFoiz">0%</span></div>
+    <button id="kirish" class="kirish" hidden>Muzeyga kirish</button>
+    <p class="yk-maslahat" id="ykMaslahat" hidden>Ovozni yoqib qo'ying 🎧</p>
+  </div>
+</div>
+
+<canvas id="sahna"></canvas>
+<div id="yorliqlar"></div>
+<canvas id="yuraklar"></canvas>
+
+<header id="hud" hidden>
+  <div class="hud-nom"><b>Bizning Muzeyimiz</b><span id="hudKim"></span></div>
+  <div class="hud-tug">
+    <button id="tahrirTug" class="dumaloq" hidden aria-label="Tahrirlash">✎</button>
+    <button id="musiqa" class="dumaloq" aria-label="Musiqa">♪</button>
+  </div>
+</header>
+
+<div id="maslahat" hidden>Yurish uchun <b class="kom">W A S D</b><b class="tel">joystik</b> · aylantirish uchun suring</div>
+
+<div id="joystik" hidden><div id="jsTutqich"></div></div>
+
+<div id="savol" hidden>
+  <div class="ekran">
+    <div id="mushuk" class="mushuk"></div>
+    <h2 id="savolMatn"></h2>
+    <p id="hazil" class="hazil">&nbsp;</p>
+    <div class="tugmalar">
+      <button id="haTug" class="ha"></button>
+      <button id="yoqTug" class="yoq"></button>
+    </div>
+  </div>
+</div>
+
+<div id="opish" hidden>
+  <span id="opishMatn"></span>
+  <button id="hozirEmas">Hozir emas</button>
+  <button id="opishHa" class="sariq">Ha</button>
+</div>
+
+<div id="final" hidden>
+  <p id="finalMatn"></p>
+  <div><button id="sayr">Yana sayr qilish</button><button id="qayta">Qaytadan</button></div>
+</div>
+
+<div id="korish" hidden><figure><img id="korishImg" alt=""><figcaption id="korishIzoh"></figcaption></figure></div>
+
+<section id="tahrir" hidden>
+  <div class="th-bosh"><h2>Muzeyni tahrirlash</h2><button id="thYop" class="dumaloq" aria-label="Yopish">✕</button></div>
+  <div class="th-tana">
+    <p class="th-izoh">Bu oyna faqat siz uchun (#tahrir). Saqlaganingizdan keyin havolani ochgan odam tayyor muzeyni ko'radi.</p>
+    <div class="th-ikki">
+      <label>Kimdan<input id="f_kimdan" maxlength="30"></label>
+      <label>Kimga<input id="f_kimga" maxlength="30"></label>
+    </div>
+    <label>Savol<input id="f_savol" maxlength="80"></label>
+    <div class="th-ikki">
+      <label>«Ha» tugmasi<input id="f_ha" maxlength="20"></label>
+      <label>«Yo'q» tugmasi<input id="f_yoq" maxlength="20"></label>
+    </div>
+    <label>Kirishdagi salom<input id="f_salom" maxlength="60"></label>
+    <label>Tiz cho'kkanda aytadigan gap<input id="f_iltimos" maxlength="60"></label>
+    <label>«Yo'q» bosilganda chiqadigan hazillar (har qatorda bittadan)<textarea id="f_hazillar" rows="4"></textarea></label>
+    <label>«Ha» dan keyingi yozuv<input id="f_yakun" maxlength="60"></label>
+    <label>Eng oxirgi yozuv<input id="f_oxirgi" maxlength="60"></label>
+    <h3>Rasmlar <small id="thSoni"></small></h3>
+    <div id="thRasmlar"></div>
+    <button id="thQosh" class="th-qosh">+ Rasm qo'shish</button>
+    <div id="thNusxa" hidden>
+      <p class="th-izoh">Bu yerda saqlab bo'lmadi. Quyidagi matnni nusxalab Jarvisga yuboring, u joylab qo'yadi.</p>
+      <textarea id="thJson" rows="5" readonly></textarea>
+      <button id="thNusxaTug" class="th-qosh">Nusxalash</button>
+    </div>
+  </div>
+  <div class="th-oyoq"><span id="thHolat"></span><button id="thSaqla" class="ha">Saqlash</button></div>
+</section>
+
+<script>window.__asl = '<!DOCTYPE html>\n' + document.documentElement.outerHTML.replace('</body>', '<script type="module" src="boshlash.js"><\/script>\n</body>');</script>
+<script type="module" src="boshlash.js"></script>
+</body>
+</html>
