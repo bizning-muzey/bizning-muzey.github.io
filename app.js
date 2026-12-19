@@ -706,8 +706,30 @@ function savolniKorsat() {
   $('savol').hidden = false;
 }
 
+let xotiraOvoz = null, xotiraMusiqa = false;
+function xotiraYop() {
+  $('xotira').hidden = true;
+  if (xotiraOvoz) { xotiraOvoz.pause(); }
+  if (xotiraMusiqa) { musiqaYoq(true); musiqaTugma(); }
+}
+function xotiraKorsat() {
+  const r = cfg.rasmlar[cfg.yoqRasm || 0] || cfg.rasmlar[0];
+  $('xotiraImg').src = (r && r.src) || namunaURL(0, 600, 768);
+  $('xotira').hidden = false;
+  xotiraMusiqa = musiqaYoniqmi();
+  if (xotiraMusiqa) { musiqaYoq(false); musiqaTugma(); }
+  if (cfg.yoqOvoz) {
+    try {
+      xotiraOvoz = xotiraOvoz || new Audio(cfg.yoqOvoz);
+      xotiraOvoz.currentTime = 0; xotiraOvoz.onended = xotiraYop;
+      const pr = xotiraOvoz.play(); if (pr && pr.catch) pr.catch(() => {});
+    } catch (_) {}
+  }
+}
+
 function yoqBosildi() {
   yoqSoni++;
+  if (yoqSoni === 1 && cfg.yoqOvoz !== undefined) xotiraKorsat();
   const h = cfg.hazillar && cfg.hazillar.length ? cfg.hazillar : ['🥺'];
   $('hazil').textContent = h[(yoqSoni - 1) % h.length];
   const n = Math.min(yoqSoni, 7);
@@ -849,6 +871,7 @@ function musiqaTugma() { $('musiqa').classList.toggle('ochiq', musiqaYoniqmi());
 function tugmalar() {
   $('musiqa').onclick = () => { musiqaYoq(!musiqaYoniqmi()); musiqaTugma(); };
   $('yoqTug').onclick = yoqBosildi;
+  $('xotiraYop').onclick = xotiraYop;
   $('yoqTug').addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') $('yoqTug').style.transform = `translate(${(Math.random() - .5) * 60}px, ${(Math.random() - .5) * 24}px)`; });
   $('haTug').onclick = haBosildi;
   $('opishHa').onclick = opish;
