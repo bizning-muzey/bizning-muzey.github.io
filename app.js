@@ -701,7 +701,8 @@ function savolniKorsat() {
   $('hazil').innerHTML = '&nbsp;';
   const ha = $('haTug'), yoq = $('yoqTug');
   ha.textContent = cfg.ha || 'Ha'; yoq.textContent = cfg.yoq || "Yo'q";
-  ha.style.fontSize = ha.style.padding = ''; yoq.style.transform = '';
+  ha.style.fontSize = ha.style.padding = ha.style.width = ''; yoq.style.transform = '';
+  yoq.style.opacity = yoq.style.display = yoq.style.pointerEvents = yoq.style.transition = '';
   $('savol').querySelector('.tugmalar').hidden = false;
   $('savol').hidden = false;
 }
@@ -738,6 +739,14 @@ function yoqBosildi() {
   ha.style.padding = `${12 + n * 5}px ${44 + n * 18}px`;
   $('yoqTug').style.transform = `translate(${(Math.random() - .5) * 30}px, ${(Math.random() - .5) * 16}px) scale(${Math.max(0.7, 1 - n * 0.04)})`;
   if (yoqSoni === 2) gapir('🥺🥺', 1800);
+  if (yoqSoni >= 6) {
+    // 6 martadan keyin "Yo'q" butunlay yo'qoladi, faqat katta "Ha" qoladi
+    $('hazil').textContent = h[h.length - 1];
+    const y = $('yoqTug'); y.style.transition = 'opacity .5s, transform .5s';
+    y.style.opacity = '0'; y.style.transform = 'scale(0.2)'; y.style.pointerEvents = 'none';
+    setTimeout(() => { y.style.display = 'none'; }, 500);
+    ha.style.fontSize = 'clamp(44px, 14vw, 72px)'; ha.style.padding = '26px 0'; ha.style.width = 'min(100%, 440px)';
+  }
 }
 
 async function haBosildi() {
