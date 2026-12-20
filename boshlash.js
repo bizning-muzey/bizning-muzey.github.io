@@ -32,7 +32,7 @@
     } catch (e) { /* foiz ko'rsatilmasa ham davom etamiz */ }
     qoy(62);
     matn.textContent = 'Zallar qurilmoqda';
-    const m = await import('./app.js?v=9');
+    const m = await import('./app.js?v=10');
     await m.boshla(cfg);
   }
   yukla().catch((e) => { console.error(e); matn.textContent = 'Xatolik: sahifani yangilang'; });

@@ -449,29 +449,56 @@ function odamYasa(o) {
   return { g, b, u, bosh, chap, ong, qc, qo, w: 0, p: 0, tiz: 0, quch: 0, egish: o.qiz ? -0.22 : 0.22, oldingi: new THREE.Vector3(), maqsad: null, burilish: 0, qiz: o.qiz };
 }
 
+// Kechirim gullari: qizil atirgul guldastasi (o'ram qog'ozi, lenta, barglar)
 function uzukQuti() {
-  const q = new THREE.Group();
-  const baxmal = new THREE.MeshStandardMaterial({ color: 0x9e1f3c, roughness: 0.9 });
-  const ichi = new THREE.MeshStandardMaterial({ color: 0xf5e9ea, roughness: 0.9 });
-  const asos = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.1), baxmal); q.add(asos);
-  const ich = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.08), ichi); ich.rotation.x = -Math.PI / 2; ich.position.y = 0.031; q.add(ich);
-  const lid = new THREE.Group(); lid.position.set(0, 0.03, -0.05); q.add(lid);
-  const lm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.035, 0.1), baxmal); lm.position.set(0, 0.0175, 0.05); lid.add(lm);
-  const uzuk = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.006, 8, 24), new THREE.MeshStandardMaterial({ color: 0xf1c75b, metalness: 1, roughness: 0.25 }));
-  uzuk.position.set(0, 0.05, 0); q.add(uzuk);
-  const tosh = new THREE.Mesh(new THREE.OctahedronGeometry(0.012), new THREE.MeshStandardMaterial({ color: 0xeaf6ff, metalness: 0.2, roughness: 0.05, emissive: 0x99bbdd, emissiveIntensity: 0.4 }));
-  tosh.position.set(0, 0.078, 0); q.add(tosh);
-  q.userData.lid = lid; q.visible = false;
+  const q = new THREE.Group(), gul = new THREE.Group(); q.add(gul);
+  const M = (c, r = 0.7, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o });
+  const poya = M(0x3f7a3a, 0.8), barg = M(0x4f8f45, 0.7, { side: THREE.DoubleSide });
+  const qizil = M(0xc8173a, 0.55), toq = M(0x8e0f28, 0.6), oq = M(0xfff3f5, 0.8);
+  // o'ram qog'oz (konus)
+  const oram = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.03, 0.26, 20, 1, true), M(0xf4c6d2, 0.85, { side: THREE.DoubleSide }));
+  oram.position.y = 0.11; gul.add(oram);
+  const ichki = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.028, 0.24, 20, 1, true), M(0xfffaf6, 0.9, { side: THREE.BackSide }));
+  ichki.position.y = 0.115; gul.add(ichki);
+  const lenta = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.009, 6, 20), M(0xd8264f, 0.4)); lenta.rotation.x = Math.PI / 2; lenta.position.y = 0.025; gul.add(lenta);
+  for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), M(0xd8264f, 0.4)); b.scale.set(1.4, 0.7, 0.5); b.position.set(sx * 0.03, 0.025, 0.04); gul.add(b); }
+  // poyalar
+  for (let i = 0; i < 5; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.12, 5), poya); p.position.set((i - 2) * 0.007, -0.03, 0); p.rotation.z = (i - 2) * 0.06; gul.add(p); }
+  // atirgullar
+  const joylar = [[0, 0.27, 0], [0.065, 0.25, 0.035], [-0.065, 0.25, 0.03], [0.04, 0.245, -0.06], [-0.045, 0.245, -0.055], [0.0, 0.25, 0.075], [0.09, 0.225, -0.01], [-0.09, 0.225, -0.005]];
+  joylar.forEach(([x, y, z], i) => {
+    const r = new THREE.Group(); r.position.set(x, y, z); r.rotation.set(z * 3, i, -x * 3);
+    const m = i % 3 === 2 ? toq : qizil;
+    const ich = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 10), m); ich.scale.set(1, 0.9, 1); r.add(ich);
+    for (let k = 0; k < 5; k++) {
+      const yp = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8, 0, Math.PI), m);
+      const a = k / 5 * Math.PI * 2; yp.position.set(Math.cos(a) * 0.018, -0.006, Math.sin(a) * 0.018);
+      yp.rotation.y = -a; yp.rotation.z = 0.5; yp.scale.set(1, 1.1, 0.5); r.add(yp);
+    }
+    const bur = new THREE.Mesh(new THREE.TorusGeometry(0.01, 0.004, 5, 10), toq); bur.position.y = 0.022; bur.rotation.x = Math.PI / 2; r.add(bur);
+    gul.add(r);
+  });
+  // gipsofila (mayda oq gullar) va barglar
+  for (let i = 0; i < 14; i++) { const a = i * 2.4, rr = 0.1 + (i % 3) * 0.012; const d = new THREE.Mesh(new THREE.SphereGeometry(0.009, 6, 5), oq); d.position.set(Math.cos(a) * rr, 0.215 + (i % 4) * 0.012, Math.sin(a) * rr); gul.add(d); }
+  for (let i = 0; i < 6; i++) {
+    const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(0.03, 0.05, 0, 0.1); sh.quadraticCurveTo(-0.03, 0.05, 0, 0);
+    const l = new THREE.Mesh(new THREE.ShapeGeometry(sh), barg); const a = i / 6 * Math.PI * 2;
+    l.position.set(Math.cos(a) * 0.1, 0.19, Math.sin(a) * 0.1); l.rotation.set(0, -a + Math.PI / 2, 0); l.rotateX(-0.6); gul.add(l);
+  }
+  gul.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  q.userData.gul = gul; q.visible = false;
   return q;
 }
+// Gulni qo'lda paydo qilish/yo'qotish (0..1)
+function gulOch(t) { const e = 1 - Math.pow(1 - t, 3); yigit.quti.userData.gul.scale.setScalar(Math.max(0.001, e)); }
 
 function joylashtir() {
   qiz.g.position.set(0.5, 0, 3.0); qiz.g.rotation.y = Math.PI;
   yigit.g.position.set(-0.75, 0, 3.4); yigit.g.rotation.y = Math.PI;
   qiz.oldingi.copy(qiz.g.position); yigit.oldingi.copy(yigit.g.position);
   qiz.tiz = qiz.quch = yigit.tiz = yigit.quch = 0;
-  if (!yigit.quti) { yigit.quti = uzukQuti(); yigit.qo.tirsak.add(yigit.quti); yigit.quti.position.set(0, -0.3, 0.06); yigit.quti.rotation.x = Math.PI / 2 - 0.2; }
-  yigit.quti.visible = false; yigit.quti.userData.lid.rotation.x = 0;
+  if (!yigit.quti) { yigit.quti = uzukQuti(); yigit.qo.tirsak.add(yigit.quti); yigit.quti.position.set(0, -0.26, 0.02); yigit.quti.rotation.x = Math.PI / 2 - 0.35; }
+  yigit.quti.visible = false; gulOch(0);
   kam.yaw = 0; kam.pitch = 0.3; kam.kino = null;
   izlar.length = 0;
 }
@@ -700,7 +727,7 @@ async function taklif() {
   gapir(cfg.iltimos, 4200);
   await animatsiya(1000, (t) => (yigit.tiz = t));
   yigit.quti.visible = true;
-  await animatsiya(600, (t) => (yigit.quti.userData.lid.rotation.x = -t * 1.9));
+  await animatsiya(700, gulOch);
   await kut(2200);
   savolniKorsat();
 }
@@ -788,7 +815,7 @@ async function haBosildi() {
   yogish = 26;
   for (let i = 0; i < 24; i++) yurak3d(qiz.g.position);
   await kut(900);
-  await animatsiya(500, (t) => (yigit.quti.userData.lid.rotation.x = -(1 - t) * 1.9));
+  await animatsiya(500, (t) => gulOch(1 - t));
   yigit.quti.visible = false;
   animatsiya(900, (t) => (yigit.tiz = 1 - t));
   await kut(2800);
