@@ -64,7 +64,7 @@ export async function boshla(c) {
   foiz(78);
   await rasmlarniQoy((p) => foiz(78 + p * 14));
   taklifZali();
-  qiz = odamYasa({ teri: 0xf1cfb6, soch: 0x1d1a1c, ust: 0xf6f3ee, jilet: null, shim: 0x4b5a35, oyoq: 0xf4f4f2, qiz: true, hijob: 0x2b2729 });
+  qiz = odamYasa({ teri: 0xf1cfb6, soch: 0x1d1a1c, ust: 0xcfb3ab, jilet: null, shim: 0x3a3436, oyoq: 0x2e2a2b, qiz: true, hijob: 0x2b2729, koylak: true });
   yigit = odamYasa({ teri: 0xe9c2a4, soch: 0x1a1718, ust: 0xf7f5f0, jilet: 0x4a5733, shim: 0xc8b48e, oyoq: 0x6b3b26, qiz: false });
   qiz.g.scale.setScalar(0.95);
   scene.add(qiz.g, yigit.g);
@@ -379,7 +379,7 @@ function odamYasa(o) {
   };
   const chap = oyoqYasa(1), ong = oyoqYasa(-1);
 
-  const tos = mesh(new THREE.SphereGeometry(bR + 0.012, 20, 14), shim, 0, -0.01, 0); tos.scale.set(1, 0.55, 0.72); u.add(tos);
+  const tos = mesh(new THREE.SphereGeometry(bR + 0.012, 20, 14), shim, 0, -0.01, 0); tos.scale.set(1, 0.55, 0.72); if (!o.koylak) u.add(tos);
   const tanaPts = [[0.001, -0.03], [bR, -0.03], [bR, 0.06], [bR * 1.03, 0.16], [kR, 0.31], [yR, 0.42], [yR * 0.82, 0.49], [0.075, 0.535], [0.001, 0.545]];
   u.add(lathe(tanaPts, ust));
   if (o.jilet) {
@@ -393,8 +393,22 @@ function odamYasa(o) {
     for (const sx of [-1, 1]) { const y = mesh(new THREE.BoxGeometry(0.06, 0.03, 0.05), ust, sx * 0.045, 0.53, 0.05); y.rotation.z = sx * 0.5; u.add(y); }
   } else {
     // ko'ylak shimga tiqilgan + kamar
-    u.add(mesh(new THREE.TorusGeometry(bR + 0.002, 0.012, 6, 28), M(0x2a2622, 0.5), 0, -0.005, 0)).rotation.x = Math.PI / 2;
-    u.children[u.children.length - 1].scale.set(1, 0.72, 1);
+    if (!o.koylak) {
+      u.add(mesh(new THREE.TorusGeometry(bR + 0.002, 0.012, 6, 28), M(0x2a2622, 0.5), 0, -0.005, 0)).rotation.x = Math.PI / 2;
+      u.children[u.children.length - 1].scale.set(1, 0.72, 1);
+    }
+  }
+  if (o.koylak) {
+    // Uzun, keng ko'ylak: beldan to'piqqacha, yumshoq burmali
+    const pts = [[bR + 0.006, 0.04], [bR + 0.03, -0.08], [0.2, -0.32], [0.26, -0.58], [0.305, -0.84], [0.3, -0.865]].map(([x, y]) => new THREE.Vector2(x, y));
+    const geo = new THREE.LatheGeometry(pts, 48), pa = geo.attributes.position;
+    for (let i = 0; i < pa.count; i++) {
+      const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), a = Math.atan2(z, x);
+      const k = 1 + Math.cos(a * 9) * 0.045 * Math.min(1, Math.max(0, -y / 0.6));
+      pa.setX(i, x * k); pa.setZ(i, z * k * 0.88);
+    }
+    geo.computeVertexNormals();
+    const etak = mesh(geo, M(o.ust, 0.85)); etak.material.side = THREE.DoubleSide; u.add(etak);
   }
   u.add(mesh(new THREE.CylinderGeometry(0.042, 0.048, 0.14, 12), teri, 0, 0.6, 0));
 
@@ -457,7 +471,7 @@ function odamYasa(o) {
   const soya = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
   soya.rotation.x = -Math.PI / 2; soya.position.y = 0.012; g.add(soya);
 
-  return { g, b, u, bosh, chap, ong, qc, qo, w: 0, p: 0, tiz: 0, quch: 0, egish: o.qiz ? -0.22 : 0.22, oldingi: new THREE.Vector3(), maqsad: null, burilish: 0, qiz: o.qiz };
+  return { g, b, u, bosh, chap, ong, qc, qo, w: 0, p: 0, tiz: 0, quch: 0, egish: o.qiz ? -0.22 : 0.22, koylak: !!o.koylak, oldingi: new THREE.Vector3(), maqsad: null, burilish: 0, qiz: o.qiz };
 }
 
 // Kechirim gullari: qizil atirgul guldastasi (o'ram qog'ozi, lenta, barglar)
@@ -523,8 +537,9 @@ function pozaQoy(o, t, dt) {
   const w = o.w, s = Math.sin(o.p), c = Math.cos(o.p);
   const nafas = Math.sin(t * 1.7 + (o.qiz ? 1 : 0)) * 0.025;
 
-  let thL = -s * 0.55 * w, thR = s * 0.55 * w;
-  let knL = (0.06 + 0.8 * Math.max(0, c)) * w, knR = (0.06 + 0.8 * Math.max(0, -c)) * w;
+  const qd = o.koylak ? 0.3 : 0.55, tb = o.koylak ? 0.4 : 0.8; // ko'ylakda qadam kichikroq
+  let thL = -s * qd * w, thR = s * qd * w;
+  let knL = (0.06 + tb * Math.max(0, c)) * w, knR = (0.06 + tb * Math.max(0, -c)) * w;
   let shLx = s * 0.42 * w, shRx = -s * 0.42 * w, shLz = 0.09 + nafas * 0.3, shRz = -0.09 - nafas * 0.3;
   let elL = -0.18 - 0.2 * w, elR = -0.18 - 0.2 * w;
   let by = (Math.abs(c) * 0.035 - 0.02) * w, ux = 0.02 * w + nafas * 0.3, bz = 0, bx = 0;
