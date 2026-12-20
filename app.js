@@ -400,7 +400,7 @@ function odamYasa(o) {
   }
   if (o.koylak) {
     // Uzun, keng ko'ylak: beldan to'piqqacha, yumshoq burmali
-    const pts = [[bR + 0.006, 0.04], [bR + 0.035, -0.08], [0.21, -0.32], [0.28, -0.6], [0.34, -0.88], [0.335, -0.905]].map(([x, y]) => new THREE.Vector2(x, y));
+    const pts = [[bR + 0.006, 0.04], [bR + 0.03, -0.08], [0.18, -0.32], [0.22, -0.6], [0.26, -0.88], [0.255, -0.905]].map(([x, y]) => new THREE.Vector2(x, y));
     const geo = new THREE.LatheGeometry(pts, 48), pa = geo.attributes.position;
     for (let i = 0; i < pa.count; i++) {
       const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), a = Math.atan2(z, x);
@@ -438,15 +438,15 @@ function odamYasa(o) {
     // bo'yin va yelkaga yopilgan qismi (u koordinatalarida)
     if (o.ximor) {
       // Ximor: boshdan tizzagacha tushadigan keng, burmali ro'mol (qo'llarni ham yopadi)
-      const xp = [[0.058, 0.67], [0.07, 0.6], [0.11, 0.55], [yR + 0.05, 0.47], [yR + 0.11, 0.36], [yR + 0.15, 0.18], [0.36, -0.05], [0.4, -0.3], [0.42, -0.46], [0.41, -0.48]].map(([x, y]) => new THREE.Vector2(x, y));
+      const xp = [[0.058, 0.67], [0.068, 0.6], [0.1, 0.555], [yR + 0.035, 0.48], [yR + 0.07, 0.37], [yR + 0.095, 0.2], [0.265, 0.0], [0.285, -0.22], [0.295, -0.4], [0.29, -0.42]].map(([x, y]) => new THREE.Vector2(x, y));
       const xg = new THREE.LatheGeometry(xp, 56), xa = xg.attributes.position;
       for (let i = 0; i < xa.count; i++) {
         const x = xa.getX(i), y = xa.getY(i), z = xa.getZ(i), a = Math.atan2(z, x);
         const d = Math.min(1, Math.max(0, (0.4 - y) / 0.8));
-        const k = 1 + (Math.cos(a * 7) * 0.05 + Math.cos(a * 13 + 1) * 0.025) * d;
+        const k = 1 + (Math.cos(a * 7) * 0.03 + Math.cos(a * 13 + 1) * 0.015) * d;
         // oldi orqasidan biroz qisqa (rasmda ham shunday)
         const yy = y - (z < 0 ? 0.05 * d * (-z / 0.4) : 0);
-        xa.setXYZ(i, x * k, yy, z * k * 0.8);
+        xa.setXYZ(i, x * k, yy, z * k * 0.78);
       }
       xg.computeVertexNormals();
       u.add(mesh(xg, hm));
@@ -482,7 +482,7 @@ function odamYasa(o) {
     yelka.add(mesh(new THREE.CylinderGeometry(0.047, 0.041, 0.29, 12), ust, 0, -0.145, 0));
     const tirsak = new THREE.Group(); tirsak.position.y = -0.29; yelka.add(tirsak);
     tirsak.add(mesh(new THREE.SphereGeometry(0.041, 10, 8), ust));
-    tirsak.add(mesh(o.koylak ? new THREE.CylinderGeometry(0.045, 0.085, 0.25, 14, 1, true) : new THREE.CylinderGeometry(0.04, 0.033, 0.24, 12), o.koylak ? Object.assign(ust.clone(), { side: THREE.DoubleSide }) : ust, 0, -0.12, 0));
+    tirsak.add(mesh(o.koylak ? new THREE.CylinderGeometry(0.044, 0.065, 0.25, 14, 1, true) : new THREE.CylinderGeometry(0.04, 0.033, 0.24, 12), o.koylak ? Object.assign(ust.clone(), { side: THREE.DoubleSide }) : ust, 0, -0.12, 0));
     const qol = mesh(new THREE.SphereGeometry(0.04, 12, 10), teri, 0, -0.27, 0); qol.scale.set(0.75, 1.25, 0.55); tirsak.add(qol);
     return { yelka, tirsak };
   };
