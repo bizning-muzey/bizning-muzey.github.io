@@ -64,7 +64,7 @@ export async function boshla(c) {
   foiz(78);
   await rasmlarniQoy((p) => foiz(78 + p * 14));
   taklifZali();
-  qiz = odamYasa({ teri: 0xf1cfb6, soch: 0x1d1a1c, ust: 0xcfb3ab, jilet: null, shim: 0x3a3436, oyoq: 0x2e2a2b, qiz: true, hijob: 0x2b2729, koylak: true });
+  qiz = odamYasa({ teri: 0xf1cfb6, soch: 0x1d1a1c, ust: 0x5e4a3e, jilet: null, shim: 0x4a3a31, oyoq: 0x3a2e28, qiz: true, hijob: 0x6b5547, koylak: true, ximor: true, niqob: true });
   yigit = odamYasa({ teri: 0xe9c2a4, soch: 0x1a1718, ust: 0xf7f5f0, jilet: 0x4a5733, shim: 0xc8b48e, oyoq: 0x6b3b26, qiz: false });
   qiz.g.scale.setScalar(0.95);
   scene.add(qiz.g, yigit.g);
@@ -400,7 +400,7 @@ function odamYasa(o) {
   }
   if (o.koylak) {
     // Uzun, keng ko'ylak: beldan to'piqqacha, yumshoq burmali
-    const pts = [[bR + 0.006, 0.04], [bR + 0.03, -0.08], [0.2, -0.32], [0.26, -0.58], [0.305, -0.84], [0.3, -0.865]].map(([x, y]) => new THREE.Vector2(x, y));
+    const pts = [[bR + 0.006, 0.04], [bR + 0.035, -0.08], [0.21, -0.32], [0.28, -0.6], [0.34, -0.88], [0.335, -0.905]].map(([x, y]) => new THREE.Vector2(x, y));
     const geo = new THREE.LatheGeometry(pts, 48), pa = geo.attributes.position;
     for (let i = 0; i < pa.count; i++) {
       const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), a = Math.atan2(z, x);
@@ -419,12 +419,12 @@ function odamYasa(o) {
   for (const sx of [-1, 1]) {
     const k = mesh(new THREE.SphereGeometry(0.017, 10, 8), koz, sx * 0.052, 0.0, 0.147); k.scale.set(1, 1.2, 0.6); bosh.add(k);
     const qosh = mesh(new THREE.CapsuleGeometry(0.006, 0.03, 4, 8), soch, sx * 0.055, 0.045, 0.146); qosh.rotation.z = Math.PI / 2 + sx * (o.qiz ? -0.1 : 0.12); bosh.add(qosh);
-    const q = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), new THREE.MeshStandardMaterial({ color: 0xf3a3a8, roughness: 0.9, transparent: true, opacity: 0.4 }));
+    const q = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), new THREE.MeshStandardMaterial({ color: 0xf3a3a8, roughness: 0.9, transparent: true, opacity: o.niqob ? 0 : 0.4 }));
     q.position.set(sx * 0.08, -0.045, 0.128); q.scale.set(1, 0.6, 0.4); bosh.add(q);
     if (!o.hijob) bosh.add(mesh(new THREE.SphereGeometry(0.028, 10, 8), teri, sx * 0.152, -0.005, 0));
   }
-  const burun = mesh(new THREE.SphereGeometry(0.014, 8, 6), teri, 0, -0.03, 0.156); bosh.add(burun);
-  const lab = mesh(new THREE.CapsuleGeometry(0.006, 0.02, 4, 8), M(0x9a4c58, 0.5), 0, -0.078, 0.142); lab.rotation.z = Math.PI / 2; bosh.add(lab);
+  const burun = mesh(new THREE.SphereGeometry(0.014, 8, 6), teri, 0, -0.03, 0.156); if (!o.niqob) bosh.add(burun);
+  const lab = mesh(new THREE.CapsuleGeometry(0.006, 0.02, 4, 8), M(0x9a4c58, 0.5), 0, -0.078, 0.142); lab.rotation.z = Math.PI / 2; if (!o.niqob) bosh.add(lab);
   if (o.hijob) {
     // Hijob: boshni to'liq o'rab, faqat yuz ochiq; bo'yin va yelkalarga tushadi
     const hm = M(o.hijob, 0.7); hm.side = THREE.DoubleSide;
@@ -436,8 +436,32 @@ function odamYasa(o) {
     // yuz atrofidagi yumshoq qirra
     const qirra = mesh(new THREE.TorusGeometry(0.092, 0.012, 8, 32), hm, 0, -0.01, 0.142); qirra.scale.set(0.95, 1.3, 0.5); bosh.add(qirra);
     // bo'yin va yelkaga yopilgan qismi (u koordinatalarida)
-    const tush = lathe([[0.058, 0.66], [0.066, 0.6], [0.085, 0.55], [yR * 0.86, 0.5], [yR + 0.014, 0.43], [yR + 0.022, 0.37], [kR + 0.022, 0.3], [kR + 0.012, 0.27]], hm, 0.74);
-    u.add(tush);
+    if (o.ximor) {
+      // Ximor: boshdan tizzagacha tushadigan keng, burmali ro'mol (qo'llarni ham yopadi)
+      const xp = [[0.058, 0.67], [0.07, 0.6], [0.11, 0.55], [yR + 0.05, 0.47], [yR + 0.11, 0.36], [yR + 0.15, 0.18], [0.36, -0.05], [0.4, -0.3], [0.42, -0.46], [0.41, -0.48]].map(([x, y]) => new THREE.Vector2(x, y));
+      const xg = new THREE.LatheGeometry(xp, 56), xa = xg.attributes.position;
+      for (let i = 0; i < xa.count; i++) {
+        const x = xa.getX(i), y = xa.getY(i), z = xa.getZ(i), a = Math.atan2(z, x);
+        const d = Math.min(1, Math.max(0, (0.4 - y) / 0.8));
+        const k = 1 + (Math.cos(a * 7) * 0.05 + Math.cos(a * 13 + 1) * 0.025) * d;
+        // oldi orqasidan biroz qisqa (rasmda ham shunday)
+        const yy = y - (z < 0 ? 0.05 * d * (-z / 0.4) : 0);
+        xa.setXYZ(i, x * k, yy, z * k * 0.8);
+      }
+      xg.computeVertexNormals();
+      u.add(mesh(xg, hm));
+    } else {
+      const tush = lathe([[0.058, 0.66], [0.066, 0.6], [0.085, 0.55], [yR * 0.86, 0.5], [yR + 0.014, 0.43], [yR + 0.022, 0.37], [kR + 0.022, 0.3], [kR + 0.012, 0.27]], hm, 0.74);
+      u.add(tush);
+    }
+    if (o.niqob) {
+      // Niqob: ko'zdan pastini yopadi, faqat ko'zlar ochiq
+      const nq = mesh(new THREE.SphereGeometry(0.168, 28, 12, Math.PI / 2 - 0.75, 1.5, Math.PI * 0.545, Math.PI * 0.42), hm, 0, 0.0, 0.006);
+      nq.scale.set(0.97, 1.1, 1.0); bosh.add(nq);
+      // peshona bandi (ko'z ustidan)
+      const pb = mesh(new THREE.SphereGeometry(0.168, 28, 6, Math.PI / 2 - 0.75, 1.5, Math.PI * 0.2, Math.PI * 0.22), hm, 0, 0.0, 0.006);
+      pb.scale.set(0.97, 1.1, 1.0); bosh.add(pb);
+    }
   } else {
   const qalpoq = mesh(new THREE.SphereGeometry(0.17, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), soch, 0, 0.014, -0.012);
   qalpoq.rotation.x = -0.32; bosh.add(qalpoq);
@@ -458,7 +482,7 @@ function odamYasa(o) {
     yelka.add(mesh(new THREE.CylinderGeometry(0.047, 0.041, 0.29, 12), ust, 0, -0.145, 0));
     const tirsak = new THREE.Group(); tirsak.position.y = -0.29; yelka.add(tirsak);
     tirsak.add(mesh(new THREE.SphereGeometry(0.041, 10, 8), ust));
-    tirsak.add(mesh(new THREE.CylinderGeometry(0.04, 0.033, 0.24, 12), ust, 0, -0.12, 0));
+    tirsak.add(mesh(o.koylak ? new THREE.CylinderGeometry(0.045, 0.085, 0.25, 14, 1, true) : new THREE.CylinderGeometry(0.04, 0.033, 0.24, 12), o.koylak ? Object.assign(ust.clone(), { side: THREE.DoubleSide }) : ust, 0, -0.12, 0));
     const qol = mesh(new THREE.SphereGeometry(0.04, 12, 10), teri, 0, -0.27, 0); qol.scale.set(0.75, 1.25, 0.55); tirsak.add(qol);
     return { yelka, tirsak };
   };
